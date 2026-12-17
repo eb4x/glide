@@ -512,8 +512,12 @@ impl UIContext {
         self.video_renderer.set_paintable(Some(paintable));
     }
 
-    pub fn resize_video_renderer(&self, width: u32, height: u32) {
-        let surface = self.window.surface().unwrap();
+    pub fn resize_window_to_video(&self, width: u32, height: u32) {
+        let window = &self.window;
+        if window.is_fullscreen() || window.is_maximized() {
+            return;
+        }
+        let surface = window.surface().unwrap();
         if let Some(monitor) = self.video_renderer.display().monitor_at_surface(&surface) {
             let hidpi_scale = self.video_renderer.scale_factor() as f64;
 
@@ -534,8 +538,14 @@ impl UIContext {
             let natural_height = video_height * target_scale;
 
             if natural_width > 0.0 && natural_height > 0.0 {
-                self.video_renderer
-                    .set_size_request(natural_width as i32, natural_height as i32);
+                // The header bar sits above the video, so make room for it too.
+                let (_, header_bar_size) = self.header_bar.preferred_size();
+                // A default size is only a wish: the user can still make the
+                // window smaller, and GTK keeps it within the screen.
+                window.set_default_size(
+                    natural_width as i32,
+                    natural_height as i32 + header_bar_size.height(),
+                );
             }
         }
     }
