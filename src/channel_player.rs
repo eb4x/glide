@@ -451,7 +451,8 @@ impl ChannelPlayer {
 
         let paintable = gtksink.property::<gdk::Paintable>("paintable");
 
-        let sink = if paintable.property::<Option<gdk::GLContext>>("gl-context").is_some() {
+        let sink = if let Some(gl_context) = paintable.property::<Option<gdk::GLContext>>("gl-context") {
+            crate::va_device::prefer_va_decoders_on_gl_device(&gl_context);
             gst::ElementFactory::make("glsinkbin")
                 .property("sink", &gtksink)
                 .build()?
@@ -478,7 +479,7 @@ impl ChannelPlayer {
             gst::log::add_ring_buffer_logger(2048, 60);
             let threshold = match std::env::var("GLIDE_DEBUG") {
                 Ok(val) => val,
-                Err(_) => "2,videodec*:5,playbin*:5".to_string(),
+                Err(_) => "2,videodec*:5,playbin*:5,glide:4".to_string(),
             };
             gst::log::set_threshold_from_string(&threshold, true);
         }
