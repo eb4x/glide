@@ -875,7 +875,11 @@ impl VideoPlayer {
     pub fn open_files(&mut self, files: &[gio::File]) {
         let mut playlist = vec![];
         for file in files {
-            let uri = if let Some(_path) = file.path() {
+            let uri = if let Some(path) = file.path() {
+                if !file.query_exists(gio::Cancellable::NONE) {
+                    eprintln!("glide: {}: No such file", path.display());
+                    continue;
+                }
                 Some(std::string::String::from(file.uri().as_str()))
             } else {
                 // Gio built an invalid URI, so try to find the original CLI
@@ -889,6 +893,11 @@ impl VideoPlayer {
             if let Some(uri) = uri {
                 playlist.push(uri);
             }
+        }
+
+        if playlist.is_empty() {
+            self.quit();
+            return;
         }
 
         self.player.load_playlist(playlist);
