@@ -1,6 +1,5 @@
 extern crate gstreamer as gst;
 extern crate gstreamer_play as gst_play;
-extern crate gstreamer_video as gst_video;
 extern crate gtk4 as gtk;
 extern crate serde_json;
 extern crate sha2;
@@ -14,7 +13,6 @@ use crate::gio::prelude::ApplicationExt;
 use crate::gio::prelude::FileExt;
 use crate::gio::prelude::OutputStreamExt;
 use crate::gst_play::prelude::PlayStreamInfoExt;
-use crate::gtk::prelude::PaintableExt;
 use async_lock::OnceCell as AsyncOnceCell;
 use gio::prelude::{ActionGroupExt, ActionMapExt};
 use graphviz_rust::{
@@ -92,7 +90,6 @@ pub enum PlayerEvent {
 #[derive(Clone)]
 pub struct ChannelPlayer {
     player: gst_play::Play,
-    renderer: gst_play::PlayVideoOverlayVideoRenderer,
     gtksink: gst::Element,
     cache_dir_path: Option<path::PathBuf>,
     gtk_app: adw::Application,
@@ -461,7 +458,7 @@ impl ChannelPlayer {
 
         let renderer = gst_play::PlayVideoOverlayVideoRenderer::with_sink(&sink);
 
-        let player = gst_play::Play::new(Some(renderer.clone().upcast::<gst_play::PlayVideoRenderer>()));
+        let player = gst_play::Play::new(Some(renderer.upcast::<gst_play::PlayVideoRenderer>()));
 
         // Get position updates every 100ms.
         let mut config = player.config();
@@ -612,7 +609,6 @@ impl ChannelPlayer {
 
         let result = Self {
             player,
-            renderer,
             gtksink,
             cache_dir_path: cache_dir_path.map(|d| d.to_path_buf()),
             gtk_app,
@@ -652,22 +648,6 @@ impl ChannelPlayer {
 
     pub fn paintable(&self) -> gdk::Paintable {
         self.gtksink.property::<gdk::Paintable>("paintable")
-    }
-
-    pub fn update_render_rectangle(&self, p: &gdk::Paintable) {
-        if let Some(video_track) = self.player.current_video_track() {
-            let (width, height) = (p.intrinsic_width(), p.intrinsic_height());
-            let (x, y) = (0, 0);
-            let rect = gst_video::VideoRectangle::new(x, y, width, height);
-
-            let video_width = video_track.width();
-            let video_height = video_track.height();
-            let src_rect = gst_video::VideoRectangle::new(0, 0, video_width, video_height);
-
-            let rect = gst_video::center_video_rectangle(&src_rect, &rect, true);
-            self.renderer.set_render_rectangle(rect.x, rect.y, rect.w, rect.h);
-            self.renderer.expose();
-        }
     }
 
     pub fn load_uri(&self, uri: &str) {

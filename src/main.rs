@@ -517,11 +517,6 @@ impl VideoPlayer {
         });
 
         let paintable = self.player.paintable();
-        paintable.connect_invalidate_size(|p| {
-            with_video_player!(video_player {
-                video_player.player.update_render_rectangle(p);
-            })
-        });
         self.ui_context.set_video_paintable(&paintable);
 
         self.ui_context.set_volume_value_changed_callback(|value| {
