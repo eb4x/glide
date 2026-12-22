@@ -644,6 +644,7 @@ dependencies = [
  "gdk4-wayland-sys",
  "gio",
  "glib",
+ "khronos-egl",
  "libc",
 ]
 
@@ -695,6 +696,7 @@ dependencies = [
  "gdk4-x11-sys",
  "gio",
  "glib",
+ "khronos-egl",
  "libc",
 ]
 
@@ -825,6 +827,8 @@ dependencies = [
  "clap",
  "core-foundation",
  "directories",
+ "gdk4-wayland",
+ "gdk4-x11",
  "gettext-rs",
  "gio",
  "graphviz-rust",
@@ -834,6 +838,7 @@ dependencies = [
  "gstreamer-play",
  "gstreamer-video",
  "gtk4",
+ "khronos-egl",
  "lazy_static",
  "libadwaita",
  "mpris-server",
@@ -1462,6 +1467,16 @@ dependencies = [
  "cfg-if",
  "futures-util",
  "wasm-bindgen",
+]
+
+[[package]]
+name = "khronos-egl"
+version = "6.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6aae1df220ece3c0ada96b8153459b67eebe9ae9212258bb0134ae60416fdf76"
+dependencies = [
+ "libc",
+ "pkg-config",
 ]
 
 [[package]]

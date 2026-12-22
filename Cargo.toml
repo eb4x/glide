@@ -35,15 +35,18 @@ graphviz-rust = "0.9"
 gettext-rs = { version = "0.9", features = ["gettext-system"]}
 mpris-server = "0.11"
 async-lock = "3.1"
+gdk4-wayland = { version = "0.11", features = ["egl", "v4_4"], optional = true }
+gdk4-x11 = { version = "0.11", features = ["egl", "v4_4"], optional = true }
+khronos-egl = { version = "6", features = ["static"], optional = true }
 
 [build-dependencies]
 vergen = "10"
 vergen-gitcl = { version = "10", features = ["build", "cargo"]}
 
 [features]
-x11egl = ["gst-plugin-gtk4/x11egl"]
+x11egl = ["gst-plugin-gtk4/x11egl", "dep:gdk4-x11", "dep:khronos-egl"]
 x11glx = ["gst-plugin-gtk4/x11glx"]
-wayland = ["gst-plugin-gtk4/waylandegl"]
+wayland = ["gst-plugin-gtk4/waylandegl", "dep:gdk4-wayland", "dep:khronos-egl"]
 dmabuf = ["gst-plugin-gtk4/dmabuf"]
 devel = []
 

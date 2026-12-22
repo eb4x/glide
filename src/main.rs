@@ -36,6 +36,7 @@ mod i18n;
 use channel_player::{AudioVisualization, ChannelPlayer, PlaybackState, PlayerEvent, SeekDirection, SubtitleTrack};
 mod ui_context;
 use ui_context::{create_app, UIContext};
+mod va_device;
 
 #[cfg(target_os = "macos")]
 mod iokit_sleep_disabler;
