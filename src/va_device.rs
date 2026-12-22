@@ -6,8 +6,9 @@
 // first node therefore always wins, even when GTK renders on the other one.
 // Frames then cannot be shared as DMABuf and get mapped through the CPU on
 // their way to GL, which is slow and fails on some drivers ("Failed to upload
-// buffer"). Lowering the rank of decoders on other GPUs to MARGINAL makes
-// decodebin3 pick a decoder on the GL device, or a software decoder, first.
+// buffer"). Raising decoders on the GL device to PRIMARY + 1 and lowering
+// those on other GPUs to MARGINAL makes decodebin3 pick a decoder on the GL
+// device first, then a software decoder.
 //
 // EGL and the GDK EGL getters are reached through extern blocks, so this adds
 // no crates: libgtk-4 is already linked, and libEGL is linked here.
@@ -48,6 +49,13 @@ pub fn prefer_va_decoders_on_gl_device(gl_context: &gdk::GLContext) {
         }
         let device_path = element.property::<Option<String>>("device-path");
         if device_path.as_deref() == Some(gl_node.as_str()) {
+            // Decoders on any node but the first are registered one rank
+            // lower (PRIMARY for H.264), which ties with avdec_h264, and the
+            // tie goes to avdec_h264 by name. Give them the first node's rank.
+            if factory.rank() < gst::Rank::PRIMARY + 1 {
+                gst::info!(CAT, "Raising rank of {} on {} to primary+1", factory.name(), gl_node);
+                factory.set_rank(gst::Rank::PRIMARY + 1);
+            }
             continue;
         }
         gst::info!(
